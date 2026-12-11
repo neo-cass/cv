@@ -1,79 +1,41 @@
-\documentclass[10pt, letterpaper]{article}
+\documentclass[10pt, a4paper]{article}
 
-% Packages:
-\usepackage[
-    ignoreheadfoot, % set margins without considering header and footer
-    top=2 cm, % seperation between body and page edge from the top
-    bottom=2 cm, % seperation between body and page edge from the bottom
-    left=2 cm, % seperation between body and page edge from the left
-    right=2 cm, % seperation between body and page edge from the right
-    footskip=1.0 cm, % seperation between body and footer
-    % showframe % for debugging 
-]{geometry} % for adjusting page geometry
-\usepackage{titlesec} % for customizing section titles
-\usepackage{tabularx} % for making tables with fixed width columns
-\usepackage{array} % tabularx requires this
-\usepackage[dvipsnames]{xcolor} % for coloring text
-\definecolor{primaryColor}{RGB}{0, 79, 144} % define primary color
-\usepackage{enumitem} % for customizing lists
-\usepackage{fontawesome5} % for using icons
-\usepackage{amsmath} % for math
+\usepackage[top=1.5 cm, bottom=1.5 cm, left=2 cm, right=2 cm]{geometry}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\definecolor{primaryColor}{RGB}{0, 79, 144}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
 \usepackage[
     pdftitle={Neo Cass's CV},
     pdfauthor={Neo Cass},
     colorlinks=true,
     urlcolor=primaryColor
-]{hyperref} % for links, metadata and bookmarks
-\usepackage[pscoord]{eso-pic} % for floating text on the page
-\usepackage{calc} % for calculating lengths
-\usepackage{bookmark} % for bookmarks
-\usepackage{lastpage} % for getting the total number of pages
-\usepackage{changepage} % for one column entries (adjustwidth environment)
-\usepackage{paracol} % for two and three column entries
-\usepackage{ifthen} % for conditional statements
-\usepackage{needspace} % for avoiding page brake right after the section title
-\usepackage{iftex} % check if engine is pdflatex, xetex or luatex
+]{hyperref}
+\usepackage[pscoord]{eso-pic} % corner text
+\usepackage{calc}
+\usepackage{changepage}
+\usepackage{paracol}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage[en-GB]{datetime2} % \today as "9 December 2026"
+\DTMlangsetup[en-GB]{ord=omit}
 
-% Ensure that generate pdf is machine readable/ATS parsable:
-\ifPDFTeX
-    \input{glyphtounicode}
-    \pdfgentounicode=1
-    % \usepackage[T1]{fontenc} % this breaks sb2nov
-    \usepackage[utf8]{inputenc}
-    \usepackage{lmodern}
-\fi
+% Machine-readable text for ATS parsers
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{lmodern}
 
-
-
-% Some settings:
-\AtBeginEnvironment{adjustwidth}{\partopsep0pt} % remove space before adjustwidth environment
-\pagestyle{empty} % no header or footer
-\setcounter{secnumdepth}{0} % no section numbering
-\setlength{\parindent}{0pt} % no indentation
-\setlength{\topskip}{0pt} % no top skip
-\setlength{\columnsep}{0cm} % set column seperation
-\makeatletter
-\let\ps@customFooterStyle\ps@plain % Copy the plain style to customFooterStyle
-\patchcmd{\ps@customFooterStyle}{\thepage}{
-    \color{gray}\textit{\small Neo Cass - Page \thepage{} of \pageref*{LastPage}}
-}{}{} % replace number by desired string
-\makeatother
-% \pagestyle{customFooterStyle}
+\AtBeginEnvironment{adjustwidth}{\partopsep0pt}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\topskip}{0pt}
+\setlength{\columnsep}{0cm}
 
 \titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[\vspace{1pt}\titlerule]
+\titlespacing{\section}{-1pt}{0.3 cm}{0.2 cm}
 
-\titlespacing{\section}{
-    % left space:
-    -1pt
-}{
-    % top space:
-    0.3 cm
-}{
-    % bottom space:
-    0.2 cm
-} % section title spacing
-
-\renewcommand\labelitemi{$\circ$} % custom bullet points
+\renewcommand\labelitemi{$\circ$}
 \newenvironment{highlights}{
     \begin{itemize}[
         topsep=0.10 cm,
@@ -84,67 +46,56 @@
     ]
 }{
     \end{itemize}
-} % new environment for highlights
-
-\newenvironment{highlightsforbulletentries}{
-    \begin{itemize}[
-        topsep=0.10 cm,
-        parsep=0.10 cm,
-        partopsep=0pt,
-        itemsep=0pt,
-        leftmargin=10pt
-    ]
-}{
-    \end{itemize}
-} % new environment for highlights for bullet entries
-
+}
 
 \newenvironment{onecolentry}{
-    \begin{adjustwidth}{
-        0.2 cm + 0.00001 cm
-    }{
-        0.2 cm + 0.00001 cm
-    }
+    \begin{adjustwidth}{0.2 cm}{0.2 cm}
 }{
     \end{adjustwidth}
-} % new environment for one column entries
+}
 
-\newenvironment{twocolentry}[2][]{
+\newenvironment{twocolentry}[1]{
     \onecolentry
-    \def\secondColumn{#2}
+    \def\secondColumn{#1}
     \setcolumnwidth{\fill, 4.5 cm}
     \begin{paracol}{2}
 }{
     \switchcolumn \raggedleft \secondColumn
     \end{paracol}
     \endonecolentry
-} % new environment for two column entries
+}
 
-\newenvironment{header}{
-    \setlength{\topsep}{0pt}\par\kern\topsep\centering\linespread{1.5}
-}{
-    \par\kern\topsep
-} % new environment for the header
+% \entry{right column}{title}{subtitle}{\item ...}
+\newcommand{\entry}[4]{
+    \begin{twocolentry}{#1}
+        \textbf{#2}
 
-\newcommand{\placelastupdatedtext}{% \placetextbox{<horizontal pos>}{<vertical pos>}{<stuff>}
-  \AddToShipoutPictureFG*{% Add <stuff> to current page foreground
-    \put(
-        \LenToUnit{\paperwidth-2 cm-0.2 cm+0.05cm},
-        \LenToUnit{\paperheight-1.0 cm}
-    ){\vtop{{\null}\makebox[0pt][c]{
-        \small\color{gray}\textit{Last updated in June 2024}\hspace{\widthof{Last updated in June 2024}}
-    }}}%
-  }%
-}%
+        \textit{#3}
+    \end{twocolentry}
+    \vspace{0.10 cm-3px}
+    \begin{onecolentry}
+        \begin{highlights}
+            #4
+        \end{highlights}
+    \end{onecolentry}
+    \vspace{0.2 cm-3px}
+}
 
-% save the original href command in a new command:
-\let\hrefWithoutArrow\href
+% \contact{icon}{url}{text}
+\newcommand{\contact}[3]{\mbox{\href{#2}{\color{black}{\footnotesize#1}\hspace*{0.13cm}#3}}}
 
-% new command for external links:
-\renewcommand{\href}[2]{\hrefWithoutArrow{#1}{\mbox{\ifthenelse{\equal{#2}{}}{ }{#2 }\raisebox{.15ex}{\footnotesize \faExternalLink*}}}}
-
+\newenvironment{header}{\par\centering\linespread{1.5}}{\par}
 
 \begin{document}
+    % Top-right corner: build date + link to source
+    \AddToShipoutPictureFG*{%
+      \put(
+          \LenToUnit{\paperwidth-2 cm-0.2 cm+0.05cm},
+          \LenToUnit{\paperheight-0.6 cm}
+      ){\vtop{{\null}\makebox[0pt][r]{%
+          \small\color{gray}\textit{Last updated \today{} \textbar{} \href{https://github.com/neo-cass/cv}{\color{gray}source \footnotesize\faGithub}}%
+      }}}%
+    }%
     \begin{header}
         \textbf{\fontsize{22 pt}{22 pt}\selectfont Neo Michael Cass}
 
@@ -153,134 +104,75 @@
         \normalsize
         \mbox{{\color{black}{\footnotesize\faMapMarker*}\hspace*{0.13cm}Geneva, CH}}
         \kern 0.5 cm
-        \mbox{\hrefWithoutArrow{https://linkedin.com/in/neocass}{\color{black}{\footnotesize\faLinkedinIn}\hspace*{0.13cm}neocass}}
+        \contact{\faLinkedinIn}{https://linkedin.com/in/neocass}{neocass}
         \kern 0.5 cm
-        \mbox{\hrefWithoutArrow{https://gitlab.cern.ch/ncass}{\color{black}{\footnotesize\faGitlab}\hspace*{0.13cm}ncass}}
+        \contact{\faGitlab}{https://gitlab.cern.ch/ncass}{ncass}
         \kern 0.5 cm
-        % \mbox{\hrefWithoutArrow{https://github.com/neo-cass}{\color{black}{\footnotesize\faGithub}\hspace*{0.13cm}neo-cass}}
-        % \kern 0.5 cm
+        \contact{\faGithub}{https://github.com/neo-cass}{neo-cass}
     \end{header}
 
-    \vspace{- 0.0 cm}
-    % \vspace{0.001 cm}
+    \section{Summary}
+
+        \begin{onecolentry}
+            Computing Engineer at CERN developing controls middleware (C++, Java, Python) for the accelerator complex. First-Class MComp in Computer Science \& Mathematics with a thesis in ensemble learning. Seeking a PhD in low-latency, hardware-aware machine learning.
+        \end{onecolentry}
 
     \section{Experience}
 
-
-        \begin{twocolentry}{
-        \textit{Meyrin, Switzerland}    
-            
-        \textit{Sep. 2024 to Now}}
-            \textbf{Software Engineer, Origin Graduate}
-            
-            \textit{CERN | BE-CEM-MTA}
+        \begin{twocolentry}{\textit{Meyrin, Switzerland}}
+            \textbf{\large CERN}
         \end{twocolentry}
 
-        \vspace{0.10 cm-3px}
-        
+        \vspace{0.10 cm}
+
+        \entry{\textit{Sep. 2024 -- Present}}
+            {Computing Engineer, Origin Graduate}{BE-CEM-MTA}{
+            \item \textbf{RADE JAPC Service:} lead developer of the legacy gateway's replacement, giving LabVIEW and Python clients get, set and subscribe access to FESA, LSA and InCA devices and the timing system.
+            \item Designed its RBAC authentication (sessions or per-request tokens, token-validation cache); released to OpenShift, verified against live devices, and monitored with Grafana and CERN MONIT.
+            \item Supervised a Technical Student building the new service's LabVIEW client library.
+            \item \textbf{Legacy gateway:} maintainer of the 3-server production gateway, which has served $\sim$1.2 billion device calls since May 2024 ($\sim$4M/day in 2026) and $\sim$700k equipment setting changes for 24 users across 3 departments at AD/ELENA, LEIR, PS, ISOLDE, SM18 and the HL-LHC IT String.
+            \item Upgraded the gateway and a database-access service to the LS3 baseline with no interruptions; planning migration of $\sim$60 client machines to the new service.
+            \item \textbf{RADE-CMW (C++):} fixed rare concurrency crashes and added ASan/TSan/UBSan builds for the LabVIEW--CMW libraries on Linux, Windows and NI Linux RT.
+            \item \textbf{pyRADE:} project coordinator for MTA's open-source Python framework for measurement and test systems, a dependency of pyPTS, a test framework used widely at CERN and externally; run team meetings as scrum master and assigned work.
+        }
+
+        \entry{\textit{Bath, UK}\par\textit{Oct. 2023 -- May 2024}}
+            {Computing Engineer, Student External User}{CERN \& University of Bath}{
+            \item Replaced the new service's LabVIEW-specific binary protocol with REST and WebSockets, opening it to any client language; benchmarks showed lower round-trip times than the legacy service, even on PaaS.
+        }
+
+        \entry{\textit{Aug. 2022 -- Sep. 2023}}
+            {Computing Engineer, Technical Student}{BE-CEM-MTA}{
+            \item Began the rewrite of the 10-year-old LabVIEW--JAPC gateway as a Spring Boot service on OpenShift, adding TLS, log rotation and client visibility.
+            \item Separated encoding into a reusable codec library, reducing service code by 75\% and client code by 85\%.
+        }
+
+    \section{Publications \& Talks}
+
         \begin{onecolentry}
             \begin{highlights}
-                \item Dockerised the compilation and development environment of the CMW Wrapper, a shared library which allows CMW to be used from LabVIEW, for several platforms. 
-                \item Moved the compilation and deployment of the libraries to GitLab CI/CD, greatly reducing the time to create a release.
-                \item Fixed numerous errors in the CMW Wrapper and ran stress tests invoked by Python to ensure the new release is stable for clients. 
-                \item Continued maintenance of the legacy RADE JAPC Service and commissioning of the new service. 
-                \item Presented my Master's Thesis and the current state of the RADE JAPC Service to BE-CEM. 
-                \item Attended the CERN School of Computing, improving my networking skills and core Computer Science competencies.
-               
+                \item \textit{RADE JAPC Service: A New Service For Controlling and Monitoring Devices at CERN}, Master's thesis, 2026, \href{https://doi.org/10.17181/x7kbq-qrv65}{doi:10.17181/x7kbq-qrv65}; presented to BE-CEM, Feb.\ 2025
+                \item \textit{Modernising RADE Middleware}, poster with I.\,Y.~Ali and O.\,Ø.~Andreassen, \href{https://cds.cern.ch/record/2972120}{CERN-Poster-2026-1336}
             \end{highlights}
         \end{onecolentry}
 
-
-        \vspace{0.2 cm-3px}
-        
-        \begin{twocolentry}{
-        \textit{Bath, UK}    
-            
-        \textit{Oct. 2023 to May 2024}}
-            \textbf{Software Engineer, Student External User}
-            
-            \textit{CERN | University of Bath}
-        \end{twocolentry}
-
-        \vspace{0.10 cm-3px}
-        \begin{onecolentry}
-            \begin{highlights}
-                \item Continued my work on the RADE JAPC Service as part of my Master's Thesis. 
-                \item Significantly improved the interface by creating a REST API for JAPC get/set operations and implemented an analogous WebSocket interface for JAPC subscriptions. 
-                \item Benchmarked the service to evaluate the cost of all the architectural changes. The new service outperformed or matched the legacy service.
-                \item Implemented test clients in Python and LabVIEW and saw that these have an average of 85\% fewer lines of code than the legacy service, therefore reducing the dependency footprint on end-users and increasing maintainability.
-            \end{highlights}
-        \end{onecolentry}
-
-
-        \vspace{0.2 cm-3px}
-
-        \begin{twocolentry}{
-        \textit{Meyrin, Switzerland}    
-            
-        \textit{Aug. 2022 to Sept. 2023}}
-            \textbf{Software Engineer, Technical Student}
-            
-            \textit{CERN | BE-CEM-MTA}
-        \end{twocolentry}
-
-        \vspace{0.10 cm-3px}
-        \begin{onecolentry}
-            \begin{highlights}
-                \item Rewrote the legacy RADE JAPC Service, which allows devices to be monitored and controlled with JAPC from LabVIEW.
-                \item New service is a Dockerised Spring Boot application, built with Gradle on GitLab CI/CD and deployed on Openshift. The new system is much more modern, scalable and maintainable. Notably, the new service has 75\% less lines of code and can support additional client languages, such as Python. 
-                \item Responsible for maintaining and upgrading the legacy service in parallel, which is used in portable test benches (SM18, FRESCA), AD and expert tools from QPS, FGC, PIC, MPP, cryo and kickers. 
-            \end{highlights}
-        \end{onecolentry}
-
-
-
-    
-    \section{Technologies}
-
-
-
-        
-        \begin{onecolentry}
-            \textbf{Languages:} Java, Python, C++, C, Haskell, SQL and LabVIEW. \textbf{More importantly}: I understand the fundamental principles that underpin programming so I can quickly respond to the challenge of new languages. 
-        \end{onecolentry}
-
-        \vspace{0.2 cm}
+    \section{Skills}
 
         \begin{onecolentry}
-            \textbf{Software:} Git and GitLab CI/CD, Spring Framework and Spring Boot, Apache Tomcat, Docker, OpenShift and Gradle. \textbf{Experienced developing services with:} JAPC, CMW and RBAC.
+            \textbf{Languages:} Java, C++, Python, C, Haskell, SQL, LabVIEW. \textbf{Tools:} Spring Boot, Docker, OpenShift, GitLab CI/CD, Gradle, Tomcat, gdb, sanitizers, Grafana; CERN JAPC, CMW and RBAC.
         \end{onecolentry}
 
-
-    
     \section{Education}
 
+        \entry{\textit{Lund, Sweden}\par\textit{Jul. 2025}}
+            {CERN School of Computing 2025}{Two-week residential school (3 ECTS)}{
+            \item Machine learning; multithreaded software design and profiling; statistical analysis of LHC data (Monte Carlo, hypothesis testing); particle physics, detector simulation and event reconstruction.
+        }
 
-
-        
-        \begin{twocolentry}{
-            
-            
-        \textit{Sept. 2019 to June 2024}}
-            \textbf{University of Bath}
-
-            \textit{MComp(Hons) in Computer Science and Mathematics}
-        \end{twocolentry}
-
-        \vspace{0.10 cm-3px}
-        \begin{onecolentry}
-            \begin{highlights}
-                \item \textbf{Overall Grade}: First-Class Honours (71\%) | \textbf{Master's Grade}: First-Class Honours (80\%)
-                \item Master's Thesis: \textit{RADE JAPC Service: A New Service For Controlling and Monitoring Devices at CERN}
-                \item Bachelor's Thesis: \textit{Detecting Phishing Emails with Ensemble Learning}
-                \item Programme Summary: Problem solving and team-working skills are developed throughout, while gaining a profound understanding in fundamental Computer Science and Mathematics. 
-            \end{highlights}
-        \end{onecolentry}
-
-
-
-
-
-    
+        \entry{\textit{Sep. 2019 -- Jun. 2024}}
+            {University of Bath}{MComp(Hons) in Computer Science and Mathematics (300 ECTS)}{
+            \item First-Class Honours (71\% overall, 80\% Master's year)
+            \item Bachelor's thesis: \textit{Detecting Phishing Emails with Ensemble Learning}
+        }
 
 \end{document}
